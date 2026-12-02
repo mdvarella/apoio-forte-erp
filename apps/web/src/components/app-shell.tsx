@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DropdownTrigger asChild>
               <Button variant="ghost" className="gap-2 px-2" aria-label="Menu do usuário">
                 <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                  {me.name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()}
+                  {me.name.split(' ').filter((p) => /^\p{L}/u.test(p)).map((p) => p[0]).slice(0, 2).join('').toUpperCase()}
                 </span>
                 <span className="hidden max-w-32 truncate text-sm md:inline">{me.name}</span>
               </Button>

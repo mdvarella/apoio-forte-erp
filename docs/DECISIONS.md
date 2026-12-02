@@ -17,6 +17,9 @@
 | D-013 | Painel apenas com indicadores reais | §29: nada ilustrativo; KPIs de frota e receita entram quando houver dados | Mock de gráficos |
 | D-015 | PWA antes de app nativo; service worker sem cache de dados (`/api` nunca é armazenado) | Especificação §22; dados autenticados e sensíveis não ficam no aparelho; offline real com sincronização é a Fase 6 | App nativo (App Store) |
 | D-016 | Barra de status do iOS no modo "default" (não translúcida) | Evita conteúdo sob o relógio/notch sem ajustes por tela | `black-translucent` + safe-area em todas as telas |
+| D-017 | Azure: Container Apps + PostgreSQL Flexible Server em rede privada, Key Vault, ACR, Bicep, GitHub OIDC | A empresa já usa Azure; região Brazil South (LGPD/latência); banco sem acesso público; nenhum segredo no GitHub; API sem exposição externa | Supabase; VPS; App Service |
+| D-018 | Cloudflare na frente com Origin CA e restrição de IP do site ao Cloudflare | Evita contornar o WAF e permite confiar no `cf-connecting-ip` | Certificado gerenciado do Azure (validação conflita com o proxy do Cloudflare) |
+| D-019 | Senha da demonstração aleatória em ambientes publicados | A senha local está no código; em ambiente na internet daria acesso a qualquer pessoa | Senha fixa |
 | D-014 | Redis e MinIO no compose em perfil opcional | Infraestrutura prevista sem fingir uso | Subir sem uso |
 
 ## Premissas adotadas (não críticas)

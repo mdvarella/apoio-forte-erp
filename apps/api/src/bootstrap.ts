@@ -6,15 +6,17 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { clientIpMiddleware } from './common/client-ip';
 import { env } from './config/env';
 
 export async function createApp(opts: { logger?: boolean } = {}): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true, logger: opts.logger === false ? false : undefined });
   if (opts.logger !== false) app.useLogger(app.get(Logger));
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env().TRUST_PROXY_HOPS);
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.use(cookieParser());
+  app.use(clientIpMiddleware(env().CLIENT_IP_HEADER));
   app.enableCors({ origin: env().CORS_ORIGIN.split(','), credentials: true });
   app.enableShutdownHooks();
 

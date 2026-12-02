@@ -27,6 +27,11 @@
 - Novos testes no motor do Safari (WebKit, iPhone 15) e de PWA: **E2E 11/11** (desktop, Android e iPhone), em duas execuções consecutivas.
 - **Ainda não testado em iPhone físico** (depende da publicação em um endereço HTTPS). Roteiro para o primeiro teste em aparelho: abrir o endereço no Safari → Compartilhar → "Adicionar à Tela de Início" → abrir pelo ícone → login → cadastrar uma empresa → girar a tela → testar sem rede (deve exibir "Sem conexão").
 
+## Atualização 02/12/2026 — GitHub e Azure
+- Código publicado em `github.com/mdvarella/apoio-forte-erp` (privado). CI completo aprovado: 42 testes, build, 11 E2E (desktop, Android, iPhone) e imagens Docker.
+- Infraestrutura Azure pronta como código (Bicep) e publicação via GitHub Actions com OIDC. **Nenhum recurso foi criado ainda:** aguarda o script de configuração no Azure e a aprovação dos custos.
+- Carga inicial de produção (`dist/cli/bootstrap.js`) e IP real do usuário atrás de proxies (`TRUST_PROXY_HOPS`, `CLIENT_IP_HEADER`), com testes.
+
 ## Pendências e riscos
 | Tipo | Descrição | Ação |
 |---|---|---|

@@ -7,7 +7,8 @@ import type { NextRequest } from 'next/server';
  */
 export const dynamic = 'force-dynamic';
 
-const FORWARD_REQUEST_HEADERS = ['authorization', 'content-type', 'cookie', 'user-agent', 'x-requested-with', 'x-request-id', 'accept'];
+// cf-connecting-ip: IP real do cliente informado pelo Cloudflare; a API só o considera se CLIENT_IP_HEADER estiver configurado.
+const FORWARD_REQUEST_HEADERS = ['authorization', 'content-type', 'cookie', 'user-agent', 'x-requested-with', 'x-request-id', 'accept', 'cf-connecting-ip'];
 const DROP_RESPONSE_HEADERS = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'set-cookie']);
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }): Promise<Response> {

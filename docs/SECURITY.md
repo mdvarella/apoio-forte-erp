@@ -25,7 +25,7 @@
 | CSV injection | Exportações prefixam valores iniciados por `= + - @` |
 
 ## Pontos de atenção para produção
-1. **IP real do cliente:** a API usa `trust proxy = 1`. Em produção, o proxy de borda deve **sobrescrever/anexar** `X-Forwarded-For`; caso contrário o rate limit por IP pode ser contornado.
+1. **IP real do cliente:** configurável por `TRUST_PROXY_HOPS` e `CLIENT_IP_HEADER` (ver DEPLOYMENT.md). `CLIENT_IP_HEADER` só deve ser usado quando o site aceita tráfego exclusivamente do proxy que define o cabeçalho (no Azure: `cloudflareOnly=true`); caso contrário, o cabeçalho poderia ser forjado para contornar o rate limit.
 2. **Segredos** (`JWT_ACCESS_SECRET`, `APP_ENCRYPTION_KEY`, senha do banco) em gerenciador de segredos (AWS Secrets Manager, Vault etc.), com rotação documentada. A troca de `APP_ENCRYPTION_KEY` exige recifrar os segredos MFA (rotina a criar).
 3. **Backups:** PITR do PostgreSQL (WAL) + snapshot diário; teste de restauração mensal registrado.
 4. **Banco:** usuário da aplicação sem privilégio de superusuário e sem permissão de `TRUNCATE`/`ALTER TRIGGER` (somente o usuário de migração).

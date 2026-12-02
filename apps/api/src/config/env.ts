@@ -17,6 +17,13 @@ const envSchema = z.object({
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().min(3).default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15),
   RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  /**
+   * Cabeçalho com o IP real do cliente, definido pelo proxy de borda (ex.: "cf-connecting-ip" no Cloudflare).
+   * Use SOMENTE quando a API não é acessível diretamente e a borda só aceita tráfego do proxy (ver SECURITY.md).
+   */
+  /** Quantidade de proxies confiáveis à frente da API (Express "trust proxy"). Ver docs/DEPLOYMENT.md. */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  CLIENT_IP_HEADER: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

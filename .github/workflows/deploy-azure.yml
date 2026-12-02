@@ -1,0 +1,174 @@
+name: Deploy Azure
+
+# Homologação: automático após o CI passar na main. Produção: somente manual (e com aprovação no environment "producao").
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente
+        type: choice
+        options: [homologacao, producao]
+        default: homologacao
+      run_bootstrap:
+        description: Executar a carga inicial (migrations + organização, perfis e administrador)
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'homologacao' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Deploy automático só depois que a variável de repositório AF_DEPLOY_ENABLED = true for definida (Azure configurado).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && vars.AF_DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment || 'homologacao' }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AF_ENV: ${{ vars.AF_ENV }}
+      SEED_ADMIN_EMAIL: ${{ vars.AF_SEED_ADMIN_EMAIL }}
+      SEED_DEMO: ${{ vars.AF_SEED_DEMO || 'false' }}
+      PUBLIC_HOSTNAME: ${{ vars.AF_PUBLIC_HOSTNAME }}
+      CLOUDFLARE_ONLY: ${{ vars.AF_CLOUDFLARE_ONLY || 'false' }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Conferir configuração do environment
+        run: |
+          missing=""
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP AZURE_DEPLOYER_OBJECT_ID AF_ENV AF_SEED_ADMIN_EMAIL; do
+            [ -n "$(eval echo \${VAR_$v:-})" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Variáveis ausentes no environment:$missing (ver docs/DEPLOYMENT.md)"; exit 1; fi
+        env:
+          VAR_AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          VAR_AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VAR_AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          VAR_AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          VAR_AZURE_DEPLOYER_OBJECT_ID: ${{ vars.AZURE_DEPLOYER_OBJECT_ID }}
+          VAR_AF_ENV: ${{ vars.AF_ENV }}
+          VAR_AF_SEED_ADMIN_EMAIL: ${{ vars.AF_SEED_ADMIN_EMAIL }}
+
+      - name: Login no Azure (OIDC, sem senha)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Senha do banco (lida do Key Vault ou gerada no primeiro deploy)
+        run: |
+          gen() { echo "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 28)Aa1"; }
+          KV="$(az keyvault list -g "$RG" --query '[0].name' -o tsv)"
+          PG=""
+          if [ -n "$KV" ]; then PG="$(az keyvault secret show --vault-name "$KV" -n pg-admin-password --query value -o tsv 2>/dev/null || true)"; fi
+          [ -n "$PG" ] || PG="$(gen)"
+          echo "::add-mask::$PG"
+          echo "PG_PASSWORD=$PG" >> "$GITHUB_ENV"
+
+      - name: Infraestrutura base (rede, banco, cofre, registro)
+        run: |
+          az deployment group create -g "$RG" -n "base-${SHA:0:7}" -f infra/azure/main.bicep \
+            -p env="$AF_ENV" deployerPrincipalId="${{ vars.AZURE_DEPLOYER_OBJECT_ID }}" pgAdminPassword="$PG_PASSWORD" \
+               deployApps=false seedAdminEmail="$SEED_ADMIN_EMAIL" seedDemo="$SEED_DEMO" \
+               publicHostname="$PUBLIC_HOSTNAME" cloudflareOnly="$CLOUDFLARE_ONLY" \
+            --query properties.outputs -o json > outputs.json
+          for k in acrName acrLoginServer keyVaultName postgresHost environmentDomain domainVerificationId webAppName bootstrapJobName; do
+            echo "$k=$(jq -r ".$k.value" outputs.json)" >> "$GITHUB_ENV"
+          done
+
+      - name: Segredos no Key Vault (gerados uma única vez; nunca impressos)
+        run: |
+          gen() { echo "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 28)Aa1"; }
+          # As permissões recém-concedidas no cofre podem levar alguns minutos para valer.
+          for i in $(seq 1 20); do
+            az keyvault secret list --vault-name "$keyVaultName" -o none 2>/dev/null && break
+            echo "Aguardando permissão no Key Vault ($i/20)..."; sleep 15
+          done
+          ensure() {
+            local name="$1" value="$2"
+            if ! az keyvault secret show --vault-name "$keyVaultName" -n "$name" -o none 2>/dev/null; then
+              az keyvault secret set --vault-name "$keyVaultName" -n "$name" --value "$value" -o none
+              echo "Criado: $name"
+            fi
+          }
+          ensure pg-admin-password "$PG_PASSWORD"
+          ensure jwt-access-secret "$(openssl rand -hex 48)"
+          ensure app-encryption-key "$(openssl rand -base64 32)"
+          ensure seed-admin-password "$(gen)"
+          ensure seed-demo-password "$(gen)"
+          URL="postgresql://afadmin:${PG_PASSWORD}@${postgresHost}:5432/apoioforte?schema=public&sslmode=require"
+          echo "::add-mask::$URL"
+          az keyvault secret set --vault-name "$keyVaultName" -n database-url --value "$URL" -o none
+
+      - name: Build e publicação das imagens
+        run: |
+          az acr login --name "$acrName"
+          for app in api web; do
+            img="$acrLoginServer/apoio-forte-$app:${SHA}"
+            docker build -f "apps/$app/Dockerfile" -t "$img" .
+            docker push "$img"
+          done
+
+      - name: Aplicativos (API interna, site público e job de carga inicial)
+        run: |
+          az deployment group create -g "$RG" -n "apps-${SHA:0:7}" -f infra/azure/main.bicep \
+            -p env="$AF_ENV" deployerPrincipalId="${{ vars.AZURE_DEPLOYER_OBJECT_ID }}" pgAdminPassword="$PG_PASSWORD" \
+               deployApps=true apiImage="$acrLoginServer/apoio-forte-api:${SHA}" webImage="$acrLoginServer/apoio-forte-web:${SHA}" \
+               seedAdminEmail="$SEED_ADMIN_EMAIL" seedDemo="$SEED_DEMO" \
+               publicHostname="$PUBLIC_HOSTNAME" cloudflareOnly="$CLOUDFLARE_ONLY" \
+            --query properties.outputs -o json > outputs.json
+          echo "webUrl=$(jq -r '.webUrl.value' outputs.json)" >> "$GITHUB_ENV"
+
+      - name: Carga inicial (somente quando solicitada)
+        if: inputs.run_bootstrap == true
+        run: |
+          EXEC="$(az containerapp job start -n "$bootstrapJobName" -g "$RG" --query name -o tsv)"
+          echo "Execução: $EXEC"
+          for i in $(seq 1 60); do
+            STATUS="$(az containerapp job execution show -n "$bootstrapJobName" -g "$RG" --job-execution-name "$EXEC" --query properties.status -o tsv)"
+            echo "Status: $STATUS"
+            case "$STATUS" in
+              Succeeded) exit 0 ;;
+              Failed|Stopped|Degraded) echo "::error::Carga inicial falhou. Ver logs do job $bootstrapJobName no Log Analytics."; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Tempo esgotado aguardando a carga inicial."; exit 1
+
+      - name: Verificação (health check pelo site)
+        if: env.CLOUDFLARE_ONLY != 'true'
+        run: |
+          # Com escala a zero, o primeiro acesso pode levar alguns segundos (migrations na inicialização da API).
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /tmp/health.json -w '%{http_code}' "$webUrl/api/health" || true)"
+            if [ "$code" = "200" ]; then cat /tmp/health.json; echo; exit 0; fi
+            echo "Tentativa $i: HTTP $code"; sleep 10
+          done
+          echo "::error::A aplicação não respondeu em $webUrl/api/health"; exit 1
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "## Deploy ${AF_ENV} — ${SHA:0:7}"
+            echo "- Site: ${webUrl:-(não publicado)}"
+            [ -n "$PUBLIC_HOSTNAME" ] && echo "- Domínio configurado: https://$PUBLIC_HOSTNAME"
+            echo "- Key Vault: ${keyVaultName:-?} (senha inicial do administrador: segredo \`seed-admin-password\`)"
+            echo "- Verificação de domínio (registro TXT asuid): ${domainVerificationId:-?}"
+          } >> "$GITHUB_STEP_SUMMARY"

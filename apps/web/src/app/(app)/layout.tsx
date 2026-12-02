@@ -16,11 +16,11 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
   }, [me.error, pathname, router]);
 
   if (me.isLoading || (me.error instanceof ApiError && me.error.status === 401)) {
-    return <div className="grid h-screen place-items-center"><Loader2 className="size-6 animate-spin text-primary" aria-label="Carregando" /></div>;
+    return <div className="grid h-dvh place-items-center"><Loader2 className="size-6 animate-spin text-primary" aria-label="Carregando" /></div>;
   }
   if (me.error || !me.data) {
     return (
-      <div className="grid h-screen place-items-center p-6 text-center">
+      <div className="grid h-dvh place-items-center p-6 text-center">
         <div><p className="font-semibold">Não foi possível carregar sua sessão.</p><p className="text-sm text-muted-foreground">Verifique se a API está em execução.</p></div>
       </div>
     );

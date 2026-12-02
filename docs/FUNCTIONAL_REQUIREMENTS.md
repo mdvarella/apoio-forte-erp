@@ -29,6 +29,8 @@ Origem "ESP §n" = seção da especificação do projeto.
 | UX-002 | UX | Tabelas com busca, paginação, ordenação, colunas personalizáveis, exportação CSV | ESP §6 | P1 | — | — | — | `data-table.tsx` | E2E | Concluído (ordenação na página atual; Excel/PDF pendentes) |
 | UX-003 | UX | Acessibilidade WCAG 2.1 AA | ESP §6, §29 | P1 | — | — | Zero violações graves/críticas (axe) | — | E2E `expectAccessible` | Concluído nas telas da Fase 1 |
 | DASH-001 | Dashboard | Painel inicial com indicadores reais, definição e fonte | ESP §18 | P2 | — | GOV-002 | Cada KPI exibe definição e fonte | `dashboard.controller.ts` | `users-roles.spec`: painel; E2E | Concluído (KPIs de frota/receita na Fase 5) |
+| MOB-001 | Mobilidade | PWA instalável: manifesto, ícones, "Adicionar à Tela de Início" no iPhone, service worker conservador (sem cache de /api) e página offline | ESP §22 | P1 | — | UX-001 | Manifesto válido; ícones 200; SW registrado; página offline sem rede | `web/src/app/manifest.ts`, `web/public/sw.js`, `app/layout.tsx` | `pwa.spec`; `iphone.spec`: metadados | Concluído (offline real com sincronização na Fase 6) |
+| MOB-002 | Mobilidade | Compatibilidade com Safari no iPhone: altura dinâmica (dvh), áreas seguras, sem zoom ao digitar, sem rolagem horizontal | ESP §6, §22 | P1 | — | MOB-001 | Telas da Fase 1 cabem em 393 px; campos ≥ 16 px; axe sem violações | `globals.css`, `app-shell.tsx` | `iphone.spec` (WebKit, iPhone 15) | Concluído (emulação; validar em aparelho real) |
 | OPS-001 | Infra | Docker, Compose, CI, logs estruturados, health check, Swagger | ESP §5 | P1 | — | — | CI executa typecheck, testes, build, E2E | `Dockerfile`s, `.github/workflows/ci.yml` | CI | Concluído (imagens não testadas localmente — ver PROJECT_STATUS) |
 
 ## Fases 2+ (planejados)

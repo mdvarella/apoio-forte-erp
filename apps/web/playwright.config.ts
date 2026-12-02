@@ -41,8 +41,14 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://localhost:3100', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', trace: 'off' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /responsive\.spec\.ts/ },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /(responsive|iphone)\.spec\.ts/ },
+    { name: 'android', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.ts/ },
+    {
+      // Motor do Safari (WebKit). WEBKIT_EXECUTABLE permite usar um WebKit instalado fora do caminho padrão.
+      name: 'iphone',
+      use: { ...devices['iPhone 15'], launchOptions: process.env.WEBKIT_EXECUTABLE ? { executablePath: process.env.WEBKIT_EXECUTABLE } : {} },
+      testMatch: /(responsive|iphone)\.spec\.ts/,
+    },
   ],
   webServer: [
     { command: 'node dist/main.js', cwd: '../api', env: apiEnv, url: 'http://localhost:4100/api/health', reuseExistingServer: false, timeout: 60_000 },

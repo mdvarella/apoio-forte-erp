@@ -13,6 +13,7 @@ test.describe('Fase 1 — fundação', () => {
 
     await login(page);
     await expect(page.getByRole('heading', { name: /Olá, Administrador/ })).toBeVisible();
+    expect((await page.getByRole('heading', { name: /Olá, Administrador/ }).boundingBox())!.x).toBeGreaterThan(250 + 16); // menu + espaçamento
     await expect(page.getByText('DEMONSTRAÇÃO', { exact: true })).toBeVisible();
     const companies = page.getByRole('link', { name: /Empresas ativas/ });
     await expect(companies).toContainText(/Empresas ativas.*2/);

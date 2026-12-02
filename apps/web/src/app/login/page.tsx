@@ -81,7 +81,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-navy p-10 text-white lg:flex">
         <div className="flex items-center gap-3">
           <div className="grid size-10 place-items-center rounded bg-industrial text-lg font-black text-navy">AF</div>

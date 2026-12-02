@@ -27,7 +27,7 @@ export default function CompaniesPage() {
   const columns = React.useMemo<ColumnDef<Company, unknown>[]>(() => [
     { accessorKey: 'tradeName', header: 'Nome fantasia', cell: ({ row }) => <Link className="font-medium text-primary hover:underline" href={`/cadastros/empresas/${row.original.id}`}>{row.original.tradeName}</Link>, enableHiding: false },
     { accessorKey: 'legalName', header: 'Razão social' },
-    { accessorKey: 'cnpj', header: 'CNPJ', cell: ({ getValue }) => <span className="tabular-nums">{formatCNPJ(getValue() as string)}</span> },
+    { accessorKey: 'cnpj', header: 'CNPJ', cell: ({ getValue }) => <span className="whitespace-nowrap tabular-nums">{formatCNPJ(getValue() as string)}</span> },
     { id: 'city', accessorFn: (c) => (c.address?.city ? `${c.address.city}${c.address.state ? `/${c.address.state}` : ''}` : '—'), header: 'Cidade/UF' },
     { id: 'branches', accessorFn: (c) => c._count?.branches ?? 0, header: 'Filiais ativas' },
     { accessorKey: 'active', header: 'Situação', cell: ({ getValue }) => <StatusBadge active={getValue() as boolean} /> },

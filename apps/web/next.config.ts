@@ -7,7 +7,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   // A API é acessada via proxy de mesma origem em src/app/api/[...path]/route.ts (API_URL em tempo de execução).
   async headers() {
-    return [{
+    return [
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Service-Worker-Allowed', value: '/' }] },
+      {
       source: '/:path*',
       headers: [
         { key: 'X-Frame-Options', value: 'DENY' },
@@ -15,7 +17,8 @@ const config: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
-    }];
+      },
+    ];
   },
 };
 export default config;

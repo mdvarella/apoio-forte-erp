@@ -15,6 +15,8 @@
 | D-011 | Filtros de escopo combinados com `AND: []` | Bug encontrado nos testes: `{ id, ...scope }` sobrescrevia o id com o filtro de escopo e retornava outra empresa | — |
 | D-012 | E2E em banco novo por execução | Evita operações destrutivas (o Prisma bloqueia reset por agentes de IA); execuções independentes | `migrate reset` |
 | D-013 | Painel apenas com indicadores reais | §29: nada ilustrativo; KPIs de frota e receita entram quando houver dados | Mock de gráficos |
+| D-015 | PWA antes de app nativo; service worker sem cache de dados (`/api` nunca é armazenado) | Especificação §22; dados autenticados e sensíveis não ficam no aparelho; offline real com sincronização é a Fase 6 | App nativo (App Store) |
+| D-016 | Barra de status do iOS no modo "default" (não translúcida) | Evita conteúdo sob o relógio/notch sem ajustes por tela | `black-translucent` + safe-area em todas as telas |
 | D-014 | Redis e MinIO no compose em perfil opcional | Infraestrutura prevista sem fingir uso | Subir sem uso |
 
 ## Premissas adotadas (não críticas)

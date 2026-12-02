@@ -35,9 +35,9 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
-      - name: Instalar navegador do Playwright
-        run: pnpm --filter @af/web exec playwright install --with-deps chromium
-      - name: Testes E2E + acessibilidade
+      - name: Instalar navegadores do Playwright (Chromium e WebKit/Safari)
+        run: pnpm --filter @af/web exec playwright install --with-deps chromium webkit
+      - name: Testes E2E + acessibilidade (desktop, Android e iPhone)
         run: pnpm e2e
 
   docker:

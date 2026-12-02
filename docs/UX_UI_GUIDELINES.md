@@ -25,5 +25,11 @@ Todas as combinações de texto atendem **4,5:1** (WCAG AA), verificado por axe 
 ## Acessibilidade
 Link "pular para o conteúdo", foco visível, `aria-current` no menu, `aria-sort` nas tabelas, ícones decorativos com `aria-hidden`, botões de ícone com `aria-label`, respeito a `prefers-reduced-motion`.
 
+## Celular e iPhone
+- Instalável pela Tela de Início (ícone "AF", nome "Apoio Forte", abre em tela cheia em `/dashboard`).
+- Campos com fonte ≥ 16 px em telas pequenas (evita o zoom automático do Safari).
+- Altura `dvh` (considera a barra de endereço do Safari) e áreas seguras no rodapé e nas laterais.
+- Toda tela deve caber em 393 px de largura sem rolagem horizontal da página (tabelas rolam dentro do próprio contêiner).
+
 ## Pendências
 Exportação Excel/PDF (UX-004), dashboard personalizável (UX-005), central de notificações (UX-006, depende do módulo de notificações), filtros avançados por coluna (UX-007) e ordenação no servidor (UX-008).

@@ -13,7 +13,8 @@ Plataforma integrada de gestão de locação de veículos, máquinas e equipamen
 - Cadastros de empresas e filiais; administração de usuários e perfis (13 perfis padrão).
 - Trilha de auditoria transacional, imutável no banco (trigger), com histórico "antes/depois" na interface.
 - Interface web responsiva com design system Apoio Forte, modo claro/escuro, pesquisa global (Ctrl+K), favoritos, tabelas com busca, paginação, colunas personalizáveis e exportação CSV.
-- 42 testes unitários/integração + 5 testes E2E (Playwright) com verificação de acessibilidade WCAG 2.1 AA.
+- Uso no celular e no iPhone: PWA instalável pela Tela de Início ("Compartilhar → Adicionar à Tela de Início"), com ajustes específicos para o Safari.
+- 42 testes unitários/integração + 11 testes E2E (Playwright: desktop, Android e iPhone/WebKit) com verificação de acessibilidade WCAG 2.1 AA.
 
 ## Estrutura
 

@@ -21,10 +21,17 @@
 4. Contraste insuficiente em 6 elementos (WCAG AA) e um atributo ARIA proibido.
 5. Histórico de auditoria desatualizado após edição (cache).
 
+## Atualização 02/12/2026 — iPhone e PWA
+- Sistema instalável na Tela de Início do iPhone (e no Android/desktop), com ícone da marca, abertura em tela cheia e página offline.
+- Ajustes para o Safari: altura dinâmica da tela, áreas seguras, sem zoom ao digitar.
+- Novos testes no motor do Safari (WebKit, iPhone 15) e de PWA: **E2E 11/11** (desktop, Android e iPhone), em duas execuções consecutivas.
+- **Ainda não testado em iPhone físico** (depende da publicação em um endereço HTTPS). Roteiro para o primeiro teste em aparelho: abrir o endereço no Safari → Compartilhar → "Adicionar à Tela de Início" → abrir pelo ícone → login → cadastrar uma empresa → girar a tela → testar sem rede (deve exibir "Sem conexão").
+
 ## Pendências e riscos
 | Tipo | Descrição | Ação |
 |---|---|---|
 | Risco | Imagens Docker não construídas localmente (sem daemon Docker) | Validar no primeiro CI (OPS-002) |
+| Bloqueio | Uso no iPhone real exige publicar o sistema em servidor com HTTPS (hospedagem a contratar) | Decisão da APOIO FORTE |
 | Risco | Benchmark baseado em material público limitado | Demonstrações formais Sisloc/TOTVS antes da Fase 4 |
 | Validação | Regras fiscais, alçadas, reajustes e retenção LGPD | Definir com a APOIO FORTE |
 | Pendência | Exportação Excel/PDF, ordenação no servidor, recuperação de senha e MFA, gestão de sessões | Backlog da Fase 1 |

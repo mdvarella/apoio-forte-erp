@@ -47,7 +47,7 @@ function Sidebar({ collapsed, mobileOpen, onNavigate, favs }: { collapsed: boole
     <aside
       aria-label="Menu principal"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 flex flex-col bg-sidebar text-sidebar-foreground transition-[width] lg:static',
+        'fixed inset-y-0 left-0 z-30 flex flex-col bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground transition-[width] lg:static',
         collapsed ? 'lg:w-16' : 'lg:w-64',
         mobileOpen ? 'w-64' : 'w-0 overflow-hidden lg:overflow-visible',
       )}
@@ -161,7 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-dvh overflow-hidden">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-2">Pular para o conteúdo</a>
       <Sidebar collapsed={collapsed} mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} favs={favs} />
       {mobileOpen && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />}
@@ -208,7 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownContent>
           </Dropdown>
         </header>
-        <main id="conteudo" className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
+        <main id="conteudo" className="flex-1 overflow-y-auto pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:pt-6 md:pb-6 md:pl-6 md:pr-6">{children}</main>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>

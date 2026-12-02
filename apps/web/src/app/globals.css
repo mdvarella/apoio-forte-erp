@@ -58,6 +58,15 @@
 }
 
 html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+
+/* iPhone: o Safari aplica zoom ao focar campos com fonte menor que 16px. */
+@media (max-width: 639px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Áreas seguras (notch e indicador inicial): aplicadas com max() no shell para não anular o espaçamento padrão. */
 body { background: var(--bg); color: var(--fg); font-feature-settings: 'tnum' 1; }
 
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

@@ -114,3 +114,4 @@ Os comandos exatos desta etapa serão executados e documentados quando o domíni
 - [ ] Backup do PostgreSQL conferido e **teste de restauração** realizado e registrado.
 - [ ] Alertas: falhas de deploy, erros 5xx, falhas de login (Log Analytics/Azure Monitor).
 - [ ] Revisão de LGPD e pentest.
+- [ ] Habilitar crescimento automático do armazenamento do PostgreSQL (não definido no Bicep atual) e alerta de uso de disco.

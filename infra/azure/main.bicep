@@ -232,7 +232,8 @@ resource pg 'Microsoft.DBforPostgreSQL/flexibleServers@2022-12-01' = {
     version: '16'
     administratorLogin: 'afadmin'
     administratorLoginPassword: pgAdminPassword
-    storage: { storageSizeGB: 32, autoGrow: 'Enabled' }
+    // Crescimento automático do armazenamento: habilitar no portal ou em versão de API mais nova (ver DEPLOYMENT.md).
+    storage: { storageSizeGB: 32 }
     backup: { backupRetentionDays: isPrd ? 14 : 7, geoRedundantBackup: 'Disabled' }
     highAvailability: { mode: 'Disabled' }
     network: {
@@ -283,6 +284,7 @@ resource appsEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
 // ---------------------------------------------------------------------------
 // Aplicativos
 // ---------------------------------------------------------------------------
+var cloudflareRules = [for (cidr, i) in cloudflareIpv4: { name: 'cloudflare-${i}', ipAddressRange: cidr, action: 'Allow' }]
 var apiSecretNames = ['database-url', 'jwt-access-secret', 'app-encryption-key']
 var jobSecretNames = concat(['database-url', 'seed-admin-password'], seedDemo ? ['seed-demo-password'] : [])
 
@@ -355,9 +357,7 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = if (deployApps) {
         targetPort: 3000
         transport: 'http'
         allowInsecure: false
-        ipSecurityRestrictions: cloudflareOnly
-          ? [for (cidr, i) in cloudflareIpv4: { name: 'cloudflare-${i}', ipAddressRange: cidr, action: 'Allow' }]
-          : []
+        ipSecurityRestrictions: cloudflareOnly ? cloudflareRules : []
       }
       registries: [{ server: acr.properties.loginServer, identity: appIdentity.id }]
     }

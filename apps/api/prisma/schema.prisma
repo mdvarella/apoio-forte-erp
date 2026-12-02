@@ -1,0 +1,212 @@
+// APOIO FORTE ERP — Modelo de dados da Fase 1 (fundação).
+// Convenções: tabelas snake_case no plural, UUID como PK, timestamps com fuso (timestamptz),
+// coluna `version` para controle otimista de concorrência, sem exclusão física (inativação).
+// Isolamento multiempresa: toda tabela de negócio carrega organization_id.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(200)
+  slug      String   @unique @db.VarChar(60)
+  isDemo    Boolean  @default(false) @map("is_demo")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  companies Company[]
+  branches  Branch[]
+  users     User[]
+  roles     Role[]
+  auditLogs AuditLog[]
+
+  @@map("organizations")
+}
+
+model Company {
+  id                    String    @id @default(uuid()) @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  legalName             String    @map("legal_name") @db.VarChar(200)
+  tradeName             String    @map("trade_name") @db.VarChar(120)
+  cnpj                  String    @db.Char(14)
+  stateRegistration     String?   @map("state_registration") @db.VarChar(30)
+  municipalRegistration String?   @map("municipal_registration") @db.VarChar(30)
+  email                 String?   @db.VarChar(200)
+  phone                 String?   @db.VarChar(30)
+  timezone              String    @default("America/Sao_Paulo") @db.VarChar(60)
+  address               Json?
+  active                Boolean   @default(true)
+  deactivatedAt         DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  version               Int       @default(0)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdById           String?   @map("created_by_id") @db.Uuid
+  updatedById           String?   @map("updated_by_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branches     Branch[]
+  userRoles    UserRole[]
+
+  @@unique([organizationId, cnpj])
+  @@index([organizationId, active])
+  @@map("companies")
+}
+
+model Branch {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  companyId      String    @map("company_id") @db.Uuid
+  code           String    @db.VarChar(20)
+  name           String    @db.VarChar(120)
+  cnpj           String?   @db.Char(14)
+  email          String?   @db.VarChar(200)
+  phone          String?   @db.VarChar(30)
+  address        Json?
+  active         Boolean   @default(true)
+  deactivatedAt  DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  version        Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdById    String?   @map("created_by_id") @db.Uuid
+  updatedById    String?   @map("updated_by_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  company      Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  userRoles    UserRole[]
+
+  @@unique([companyId, code])
+  @@index([organizationId, companyId, active])
+  @@map("branches")
+}
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  name              String    @db.VarChar(120)
+  email             String    @unique @db.VarChar(200)
+  passwordHash      String    @map("password_hash") @db.VarChar(100)
+  active            Boolean   @default(true)
+  deactivatedAt     DateTime? @map("deactivated_at") @db.Timestamptz(3)
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+  mfaEnabled        Boolean   @default(false) @map("mfa_enabled")
+  mfaSecretEnc      String?   @map("mfa_secret_enc") @db.VarChar(300)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(3)
+  passwordChangedAt DateTime  @default(now()) @map("password_changed_at") @db.Timestamptz(3)
+  version           Int       @default(0)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  roles        UserRole[]
+  sessions     Session[]
+
+  @@index([organizationId, active])
+  @@map("users")
+}
+
+model Role {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String   @db.VarChar(40)
+  name           String   @db.VarChar(80)
+  description    String?  @db.VarChar(300)
+  isSystem       Boolean  @default(false) @map("is_system")
+  version        Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  permissions  RolePermission[]
+  userRoles    UserRole[]
+
+  @@unique([organizationId, code])
+  @@map("roles")
+}
+
+model Permission {
+  code        String @id @db.VarChar(80)
+  module      String @db.VarChar(40)
+  description String @db.VarChar(200)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId         String @map("role_id") @db.Uuid
+  permissionCode String @map("permission_code") @db.VarChar(80)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionCode], references: [code], onDelete: Restrict)
+
+  @@id([roleId, permissionCode])
+  @@map("role_permissions")
+}
+
+/// Atribuição de perfil com escopo. company_id/branch_id nulos = toda a organização.
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  companyId String?  @map("company_id") @db.Uuid
+  branchId  String?  @map("branch_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role    Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  branch  Branch?  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("user_roles")
+}
+
+/// Sessões com refresh token rotativo (apenas o hash SHA-256 é armazenado).
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedReason    String?   @map("revoked_reason") @db.VarChar(60)
+  ip               String?   @db.VarChar(64)
+  userAgent        String?   @map("user_agent") @db.VarChar(300)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("sessions")
+}
+
+/// Trilha de auditoria append-only (UPDATE/DELETE bloqueados por trigger).
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  action         String   @db.VarChar(60)
+  entity         String   @db.VarChar(60)
+  entityId       String?  @map("entity_id") @db.VarChar(64)
+  before         Json?
+  after          Json?
+  metadata       Json?
+  ip             String?  @db.VarChar(64)
+  userAgent      String?  @map("user_agent") @db.VarChar(300)
+  requestId      String?  @map("request_id") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId, entity, entityId])
+  @@map("audit_logs")
+}

@@ -13,7 +13,8 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "seed": "tsx --env-file=.env prisma/seed.ts",
-    "seed:demo": "tsx --env-file=.env prisma/seed.ts --demo"
+    "seed:demo": "tsx --env-file=.env prisma/seed.ts --demo",
+    "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@af/shared": "workspace:*",

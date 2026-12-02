@@ -78,7 +78,7 @@ assign() {
   local role="$1"; shift
   if ! az role assignment list --assignee "$SP_ID" --scope "$RG_ID" --role "$role" --query '[0].id' -o tsv | grep -q .; then
     # A identidade recém-criada pode levar alguns segundos para aparecer no diretório.
-    for i in 1 2 3 4 5 6; do
+    for _ in 1 2 3 4 5 6; do
       if az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
            --role "$role" --scope "$RG_ID" "$@" -o none 2>/dev/null; then return 0; fi
       sleep 10

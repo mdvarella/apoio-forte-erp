@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens da identidade visual APOIO FORTE (docs/UX_UI_GUIDELINES.md). */
+@theme {
+  --color-navy: #0b1f33;
+  --color-corporate: #164b73;
+  --color-industrial: #f59e0b;
+  --color-graphite: #1f2937;
+  --color-ok: #16a34a;
+  --color-alert: #dc2626;
+
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-fg);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root {
+  --bg: #f3f4f6;
+  --fg: #111827;
+  --surface: #ffffff;
+  --muted: #e5e7eb;
+  --muted-fg: #4b5563;
+  --border: #d1d5db;
+  --primary: #164b73;
+  --primary-fg: #ffffff;
+  --accent: #f59e0b;
+  --ring: #164b73;
+  --sidebar: #0b1f33;
+  --sidebar-fg: #e5e7eb;
+}
+
+.dark {
+  --bg: #0b1220;
+  --fg: #e5e7eb;
+  --surface: #111a2b;
+  --muted: #1f2937;
+  --muted-fg: #9ca3af;
+  --border: #263244;
+  --primary: #2563a8;
+  --primary-fg: #ffffff;
+  --accent: #f59e0b;
+  --ring: #60a5fa;
+  --sidebar: #070f1a;
+  --sidebar-fg: #d1d5db;
+}
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-feature-settings: 'tnum' 1; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
